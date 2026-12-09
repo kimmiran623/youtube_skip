@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>구간컷 · 유튜브 구간 건너뛰기</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header><div class="shell top"><a class="brand" href="?"><span class="mark" aria-hidden="true">⏩</span> 구간컷</a><a id="edit-link" class="button secondary" href="?" hidden>편집 열기</a></div></header>
+<main class="shell">
+<section class="intro">
+<h1 id="title">유튜브 구간 건너뛰기</h1>
+<p id="subtitle">건너뛸 구간을 지정하고, 설정이 적용된 재생 링크를 공유하세요.</p>
+</section>
+<form id="video-form" class="card load">
+<label for="video-url">유튜브 영상 URL</label>
+<div class="row"><input id="video-url" type="url" required placeholder="https://www.youtube.com/watch?v=…" maxlength="2048"><button>영상 불러오기</button></div>
+<p id="video-error" class="error" role="alert" hidden></p>
+</form>
+<div class="layout">
+<section class="card preview" aria-labelledby="preview-title">
+<div class="section-head"><h2 id="preview-title">미리보기</h2><a id="youtube-link" target="_blank" rel="noopener noreferrer" hidden>YouTube에서 열기</a></div>
+<div id="stage" class="stage"><div class="empty"><span aria-hidden="true">▶</span><p>유튜브 URL을 입력하면<br>여기에서 영상을 볼 수 있어요.</p></div></div>
+<p id="player-message" role="status" hidden></p>
+<div id="timeline" hidden>
+<div class="section-head timeline-head"><h3>영상 타임라인</h3><span id="total"></span></div>
+<div id="track" class="track" role="img"></div>
+<div class="times"><span>00:00</span><span id="end-label"></span></div>
+<div class="legend"><span><i></i> 유지 구간</span><span><i></i> 제외 구간</span></div>
+</div>
+</section>
+<aside id="editor">
+<section class="card">
+<div class="section-head"><h2>제외 구간</h2><span id="count">0개</span></div>
+<form id="range-form">
+<p class="hint" id="format-hint">MM:SS 또는 HH:MM:SS 형식으로 입력하세요.</p>
+<div class="time-inputs">
+<label>시작 시간<input id="start" placeholder="00:30" aria-describedby="format-hint" required maxlength="10"></label>
+<label>종료 시간<input id="end" placeholder="01:15" aria-describedby="format-hint" required maxlength="10"></label>
+</div>
+<div class="row actions"><button id="save-range" disabled>구간 추가</button><button type="button" id="cancel" class="secondary" hidden>취소</button></div>
+<p id="range-error" class="error" role="alert" hidden></p>
+</form>
+<p id="empty-ranges" class="hint empty-ranges">추가한 구간이 여기에 표시됩니다.</p>
+<ul id="ranges"></ul>
+</section>
+<section class="card">
+<h2>공유 링크</h2>
+<p class="hint">링크를 열면 설정한 구간이 자동으로 건너뛰어집니다.</p>
+<div class="row"><input id="share-url" aria-label="공유 링크" readonly placeholder="영상을 불러오면 링크가 생성됩니다"><button id="copy" disabled>링크 복사</button></div>
+<p id="copy-status" role="status" hidden></p>
+</section>
+</aside>
+</div>
+</main>
+</body>
+</html>
+
