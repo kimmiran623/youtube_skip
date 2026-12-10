@@ -5,12 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>구간컷 · 유튜브 구간 건너뛰기</title>
-<link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.js"></script>
+<link rel="stylesheet" href="./style.css?v=3">
+<script type="module" src="./app.js?v=3"></script>
 </head>
 <body>
 <header><div class="shell top"><a class="brand" href="?"><span class="mark" aria-hidden="true">⏩</span> 구간컷</a><a id="edit-link" class="button secondary" href="?" hidden>편집 열기</a></div></header>
-<main class="shell">
+<main class="shell workspace">
+<aside id="library" class="card library" aria-labelledby="library-title">
+<h2 id="library-title">저장한 영상</h2>
+<p class="hint">이 브라우저에 영상과 제외 구간을 저장해 다시 편집할 수 있어요.</p>
+<form id="save-form">
+<label for="saved-name">저장 이름</label>
+<div class="row"><input id="saved-name" maxlength="80" placeholder="예: 강의 하이라이트"><button id="save-video" disabled>목록에 저장</button><button id="save-new" type="button" class="secondary" hidden>새 항목으로 저장</button></div>
+</form>
+<p id="library-status" role="status" hidden></p>
+<p id="library-empty" class="hint empty-ranges">저장한 영상이 없습니다.</p>
+<ul id="saved-videos"></ul>
+<form id="import-form">
+<label for="import-url">기존 공유 링크</label>
+<div class="row"><input id="import-url" type="url" required placeholder="예전에 복사한 구간컷 링크" maxlength="4096"><button>설정 불러오기</button></div>
+<p id="import-error" class="error" role="alert" hidden></p>
+</form>
+</aside>
+<div class="workspace-content">
 <section class="intro">
 <h1 id="title">유튜브 구간 건너뛰기</h1>
 <p id="subtitle">건너뛸 구간을 지정하고, 설정이 적용된 재생 링크를 공유하세요.</p>
@@ -55,22 +72,7 @@
 </section>
 </aside>
 </div>
-<section id="library" class="card library" aria-labelledby="library-title">
-<h2 id="library-title">저장한 영상</h2>
-<p class="hint">이 브라우저에 영상과 제외 구간을 저장해 다시 편집할 수 있어요.</p>
-<form id="save-form">
-<label for="saved-name">저장 이름</label>
-<div class="row"><input id="saved-name" maxlength="80" placeholder="예: 강의 하이라이트"><button id="save-video" disabled>목록에 저장</button><button id="save-new" type="button" class="secondary" hidden>새 항목으로 저장</button></div>
-</form>
-<p id="library-status" role="status" hidden></p>
-<p id="library-empty" class="hint empty-ranges">저장한 영상이 없습니다.</p>
-<ul id="saved-videos"></ul>
-<form id="import-form">
-<label for="import-url">기존 공유 링크</label>
-<div class="row"><input id="import-url" type="url" required placeholder="예전에 복사한 구간컷 링크" maxlength="4096"><button>설정 불러오기</button></div>
-<p id="import-error" class="error" role="alert" hidden></p>
-</form>
-</section>
+</div>
 </main>
 </body>
 </html>
