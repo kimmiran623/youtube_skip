@@ -224,7 +224,14 @@ el('video-form').addEventListener('submit', event => {
     return;
   }
   tell('video-error');
-  if (id !== currentId || !ready) loadVideo(id, id === currentId ? ranges : []);
+  if (id === currentId && ready) return;
+  const sameVideo = id === currentId;
+  const draft = el('saved-name').value;
+  const previousEntry = sameVideo ? savedVideos.find(entry => entry.key === savedId) : null;
+  const keepTitle = !savedId || sameVideo;
+  tell('library-status');
+  loadVideo(id, sameVideo ? ranges : [], previousEntry);
+  if (keepTitle) el('saved-name').value = draft;
 });
 el('video-url').addEventListener('input', () => tell('video-error'));
 
@@ -261,7 +268,7 @@ el('copy').onclick = async () => {
 };
 
 function updateSaveLabel() {
-  el('save-video').textContent = savedId ? '변경사항 저장' : '목록에 저장';
+  el('save-video').title = savedId ? '저장한 항목 업데이트' : '목록에 저장';
   el('save-new').hidden = !savedId;
 }
 
@@ -379,6 +386,7 @@ function showViewer(id) {
   viewer = true;
   document.body.classList.add('viewer');
   el('video-form').hidden = true;
+  el('video-controls').hidden = true;
   el('editor').hidden = true;
   el('library').hidden = true;
   el('edit-link').hidden = false;

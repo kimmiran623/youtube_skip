@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>구간컷 · 유튜브 구간 건너뛰기</title>
-<link rel="stylesheet" href="./style.css?v=3">
-<script type="module" src="./app.js?v=3"></script>
+<link rel="stylesheet" href="./style.css?v=4">
+<script type="module" src="./app.js?v=4"></script>
 </head>
 <body>
 <header><div class="shell top"><a class="brand" href="?"><span class="mark" aria-hidden="true">⏩</span> 구간컷</a><a id="edit-link" class="button secondary" href="?" hidden>편집 열기</a></div></header>
@@ -14,11 +14,6 @@
 <aside id="library" class="card library" aria-labelledby="library-title">
 <h2 id="library-title">저장한 영상</h2>
 <p class="hint">이 브라우저에 영상과 제외 구간을 저장해 다시 편집할 수 있어요.</p>
-<form id="save-form">
-<label for="saved-name">저장 이름</label>
-<div class="row"><input id="saved-name" maxlength="80" placeholder="예: 강의 하이라이트"><button id="save-video" disabled>목록에 저장</button><button id="save-new" type="button" class="secondary" hidden>새 항목으로 저장</button></div>
-</form>
-<p id="library-status" role="status" hidden></p>
 <p id="library-empty" class="hint empty-ranges">저장한 영상이 없습니다.</p>
 <ul id="saved-videos"></ul>
 <form id="import-form">
@@ -32,11 +27,18 @@
 <h1 id="title">유튜브 구간 건너뛰기</h1>
 <p id="subtitle">건너뛸 구간을 지정하고, 설정이 적용된 재생 링크를 공유하세요.</p>
 </section>
-<form id="video-form" class="card load">
+<section id="video-controls" class="card load" aria-label="영상 설정">
+<form id="save-form">
+<label for="saved-name">영상 제목</label>
+<div class="row title-row"><input id="saved-name" maxlength="80" placeholder="예: 강의 하이라이트"><button id="save-video" disabled>저장</button><button id="save-new" type="button" class="secondary" hidden>새 항목으로 저장</button></div>
+<p id="library-status" role="status" hidden></p>
+</form>
+<form id="video-form">
 <label for="video-url">유튜브 영상 URL</label>
 <div class="row"><input id="video-url" type="url" required placeholder="https://www.youtube.com/watch?v=…" maxlength="2048"><button>영상 불러오기</button></div>
 <p id="video-error" class="error" role="alert" hidden></p>
 </form>
+</section>
 <div class="layout">
 <section class="card preview" aria-labelledby="preview-title">
 <div class="section-head"><h2 id="preview-title">미리보기</h2><a id="youtube-link" target="_blank" rel="noopener noreferrer" hidden>YouTube에서 열기</a></div>

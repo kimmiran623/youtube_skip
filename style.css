@@ -14,6 +14,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(1.7rem,4.5vw,2.5rem);letter-spacing:-.045
 .intro p{margin-top:6px}
 .card{background:#171d2b;border:1px solid #293247;border-radius:16px;padding:20px;min-width:0}
 .load{margin-bottom:18px}
+.load form+form{margin-top:16px}
 label{display:block;font-weight:650;font-size:.9rem}
 label+.row,.time-inputs input{margin-top:7px}
 .layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:18px;align-items:start;padding-bottom:32px}
@@ -62,5 +63,5 @@ body.viewer .workspace{display:block}
 #library-status[data-error="true"]{color:#ff9ba8}
 @media(max-width:1100px){.layout{grid-template-columns:1fr}}
 @media(max-width:760px){.workspace{grid-template-columns:1fr;gap:0}.library{position:static;max-height:none;margin:16px 0 0}}
-@media(max-width:480px){.shell{padding-inline:12px}.card{padding:13px}.load .row{flex-wrap:wrap}.load button{width:100%}.row{gap:7px}}
+@media(max-width:480px){.shell{padding-inline:12px}.card{padding:13px}#video-form .row,.title-row{flex-wrap:wrap}#video-form button,#save-new{width:100%}.title-row input{flex:1 1 0}.row{gap:7px}}
 
