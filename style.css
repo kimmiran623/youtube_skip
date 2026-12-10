@@ -49,6 +49,12 @@ li .row{gap:6px}li button{font-size:.85rem;min-height:36px;padding:4px 8px}
 .legend span+span i{background:var(--red)}
 body.viewer .layout{display:block;max-width:900px;margin:auto}
 body.viewer .intro{max-width:900px;margin:auto}
+.library{margin-bottom:32px}
+.library form+ul,.library ul+form{margin-top:16px}
+.library li small{display:block;color:var(--muted)}
+#library-status{margin-top:10px}
+#library-status[data-error="true"]{color:#ff9ba8}
+@media(max-width:600px){.library form .row{flex-wrap:wrap}}
 @media(max-width:850px){.layout{grid-template-columns:1fr}}
 @media(max-width:480px){.shell{padding-inline:12px}.card{padding:13px}.load .row{flex-wrap:wrap}.load button{width:100%}.row{gap:7px}}
 

@@ -19,6 +19,9 @@ let editing = null;
 let viewer = false;
 let lastSeek = -Infinity;
 let playerTimeout;
+const libraryKey = 'youtube-skip.library.v1';
+let savedId = null;
+let savedVideos = [];
 
 function getApi() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
@@ -116,6 +119,8 @@ function updateSettings() {
   }));
   el('save-range').disabled = !duration;
   el('copy').disabled = !duration;
+  el('save-video').disabled = !duration;
+  el('save-new').disabled = !duration;
   el('share-url').value = duration ? shareLink(location.href, currentId, ranges) : '';
   tell('copy-status');
 }
@@ -153,7 +158,7 @@ const playerErrors = {
   153: 'YouTube가 이 페이지를 식별하지 못했습니다. HTTP 서버 또는 GitHub Pages에서 열고 브라우저의 추적 차단 설정을 확인하세요.'
 };
 
-async function loadVideo(id, sharedRanges = []) {
+async function loadVideo(id, sharedRanges = [], saved = null) {
   const request = ++generation;
   ready = false;
   clearTimeout(playerTimeout);
@@ -163,6 +168,9 @@ async function loadVideo(id, sharedRanges = []) {
   duration = 0;
   lastSeek = -Infinity;
   ranges = sharedRanges;
+  savedId = saved?.key ?? null;
+  el('saved-name').value = saved?.name ?? '';
+  updateSaveLabel();
   resetRangeForm();
   updateSettings();
   el('youtube-link').href = 'https://www.youtube.com/watch?v=' + id;
@@ -252,11 +260,127 @@ el('copy').onclick = async () => {
   }
 };
 
+function updateSaveLabel() {
+  el('save-video').textContent = savedId ? '변경사항 저장' : '목록에 저장';
+  el('save-new').hidden = !savedId;
+}
+
+function renderLibrary() {
+  el('library-empty').hidden = savedVideos.length > 0;
+  el('saved-videos').replaceChildren(...savedVideos.map(entry => {
+    const item = document.createElement('li');
+    const label = document.createElement('span');
+    const details = document.createElement('small');
+    const buttons = document.createElement('div');
+    label.textContent = entry.name;
+    details.textContent = entry.id + ' · 제외 구간 ' + entry.ranges.length + '개';
+    label.append(details);
+    buttons.className = 'row';
+    for (const [name, action] of [
+      ['편집', () => openSettings(entry, entry)],
+      ['삭제', () => {
+        if (!persistLibrary(savedVideos.filter(video => video.key !== entry.key))) return;
+        if (savedId === entry.key) {
+          savedId = null;
+          updateSaveLabel();
+        }
+        tell('library-status', '목록에서 삭제했습니다.');
+        el('saved-name').focus();
+      }]
+    ]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'secondary';
+      button.textContent = name;
+      button.setAttribute('aria-label', entry.name + ' ' + name);
+      button.onclick = action;
+      buttons.append(button);
+    }
+    item.append(label, buttons);
+    return item;
+  }));
+}
+
+function persistLibrary(next) {
+  try {
+    localStorage.setItem(libraryKey, JSON.stringify(next));
+  } catch {
+    tell('library-status', '이 브라우저에 저장할 수 없습니다. 브라우저 설정이나 저장 공간을 확인하세요.', true);
+    return false;
+  }
+  savedVideos = next;
+  renderLibrary();
+  return true;
+}
+
+function saveSettings(asNew = false) {
+  if (!duration || viewer) return;
+  const key = (!asNew && savedId) || crypto.randomUUID();
+  const name = el('saved-name').value.trim() || '유튜브 영상 ' + currentId;
+  const entry = { key, name, id: currentId, ranges };
+  if (!persistLibrary([entry, ...savedVideos.filter(video => video.key !== key)])) return;
+  savedId = key;
+  el('saved-name').value = name;
+  updateSaveLabel();
+  tell('library-status', '영상과 제외 구간을 저장했습니다.');
+}
+
+function openSettings(settings, saved = null) {
+  el('video-url').value = 'https://www.youtube.com/watch?v=' + settings.id;
+  tell('video-error');
+  tell('library-status');
+  loadVideo(settings.id, settings.ranges.map(range => [...range]), saved);
+  el('video-url').focus();
+}
+
+el('save-form').addEventListener('submit', event => {
+  event.preventDefault();
+  saveSettings();
+});
+el('save-new').onclick = () => saveSettings(true);
+el('import-form').addEventListener('submit', event => {
+  event.preventDefault();
+  let settings;
+  try {
+    const url = new URL(el('import-url').value.trim());
+    if (['https:', 'http:'].includes(url.protocol) && !videoId(url.href)) {
+      settings = readShare(url.href);
+    }
+  } catch {
+    // Show the same validation feedback for missing and malformed parameters.
+  }
+  if (!settings) return tell('import-error', '올바른 구간컷 공유 링크를 입력하세요.');
+  tell('import-error');
+  openSettings(settings);
+  el('import-form').reset();
+});
+
+function loadLibrary() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(libraryKey) ?? '[]');
+    if (Array.isArray(stored)) {
+      savedVideos = stored.flatMap(entry => {
+        try {
+          if (typeof entry.key !== 'string' || typeof entry.name !== 'string') return [];
+          const settings = readShare(shareLink(location.href, entry.id, entry.ranges));
+          return [{ key: entry.key, name: entry.name, ...settings }];
+        } catch {
+          return [];
+        }
+      });
+    }
+  } catch {
+    tell('library-status', '저장한 영상 목록을 읽을 수 없습니다.', true);
+  }
+  renderLibrary();
+}
+
 function showViewer(id) {
   viewer = true;
   document.body.classList.add('viewer');
   el('video-form').hidden = true;
   el('editor').hidden = true;
+  el('library').hidden = true;
   el('edit-link').hidden = false;
   if (id) el('edit-link').textContent = '내 구간 만들기';
   el('title').textContent = '공유 영상';
@@ -276,4 +400,15 @@ try {
   tell('player-message', '공유 링크가 올바르지 않습니다. 보낸 사람에게 링크를 다시 요청하세요.', true);
 }
 setInterval(syncPlayback, 125);
+if (!viewer) {
+  loadLibrary();
+  window.addEventListener('storage', event => {
+    if (event.key !== libraryKey && event.key !== null) return;
+    loadLibrary();
+    if (!savedVideos.some(entry => entry.key === savedId)) {
+      savedId = null;
+      updateSaveLabel();
+    }
+  });
+}
 
