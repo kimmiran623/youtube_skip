@@ -1,4 +1,4 @@
-import { MAX_RANGES, videoId, parseTime, formatTime, mergeRanges, readShare, shareLink, skipTarget } from './core.mjs';
+import { MAX_RANGES, videoId, parseTime, formatTime, mergeRanges, readShare, shareLink } from './core.mjs';
 
 const el = id => document.getElementById(id);
 const tell = (id, message = '', error = false) => {
@@ -17,7 +17,8 @@ let duration = 0;
 let ranges = [];
 let editing = null;
 let viewer = false;
-let lastSeek = -Infinity;
+let pendingSkip;
+let skipStatus;
 let playerTimeout;
 const libraryKey = 'youtube-skip.library.v1';
 let savedId = null;
@@ -143,10 +144,44 @@ function syncPlayback() {
   // The public player reports no seek event. Sample both playing and paused positions.
   if (!duration || length !== duration || ![1, 2].includes(state)) return;
   const current = player.getCurrentTime();
-  const target = skipTarget(ranges, current);
-  if (target === null || performance.now() - lastSeek < 500) return;
-  lastSeek = performance.now();
-  player.seekTo(target, true);
+  if (!Number.isFinite(current)) return;
+  if (pendingSkip) {
+    const { range, from, previousTime, previousSample, jumped } = pendingSkip;
+    const [start, end] = range;
+    if (!ranges.includes(range) || current < start - 0.25) {
+      pendingSkip = undefined;
+    } else {
+      const now = performance.now();
+      const playbackAdvance = (now - previousSample) / 1000 * player.getPlaybackRate();
+      pendingSkip.jumped = jumped || current - previousTime > playbackAdvance + 0.25;
+      pendingSkip.previousTime = current;
+      pendingSkip.previousSample = now;
+      // While the player seeks or plays from an earlier keyframe, keep this request active.
+      if (current < end) return;
+      if (pendingSkip.jumped) showSkipStatus(Math.max(1, Math.round(end - from)));
+      pendingSkip = undefined;
+    }
+  }
+  const range = ranges.find(([start, end]) => start <= current && current < end);
+  if (!range) return;
+  pendingSkip = {
+    range, from: current, previousTime: current, previousSample: performance.now(), jumped: false,
+  };
+  player.seekTo(range[1], true);
+}
+
+function showSkipStatus(seconds) {
+  if (!skipStatus) {
+    skipStatus = document.createElement('p');
+    skipStatus.setAttribute('role', 'status');
+    el('stage').after(skipStatus);
+  }
+  const minutes = Math.floor(seconds / 60);
+  const remainder = seconds % 60;
+  const parts = [];
+  if (minutes) parts.push(minutes + '분');
+  if (remainder) parts.push(remainder + '초');
+  skipStatus.textContent = parts.join(' ') + ' 건너뜀';
 }
 
 const playerErrors = {
@@ -166,7 +201,8 @@ async function loadVideo(id, sharedRanges = [], saved = null) {
   player = undefined;
   currentId = id;
   duration = 0;
-  lastSeek = -Infinity;
+  pendingSkip = undefined;
+  if (skipStatus) skipStatus.textContent = '';
   ranges = sharedRanges;
   savedId = saved?.key ?? null;
   el('saved-name').value = saved?.name ?? '';
